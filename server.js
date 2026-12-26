@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const PORT = Number(process.env.PORT) || 8000;
 const ROOT = path.join(__dirname, 'docs');
-const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 
 http.createServer((req, res) => {
   let file;
@@ -28,7 +28,7 @@ http.createServer((req, res) => {
       res.writeHead(404).end();
       return;
     }
-    res.writeHead(200, { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-store' });
+    res.writeHead(200, { 'Content-Type': type.startsWith('text/') ? `${type}; charset=utf-8` : type, 'Cache-Control': 'no-store' });
     res.end(data);
   });
 }).listen(PORT, () => {

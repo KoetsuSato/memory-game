@@ -51,6 +51,14 @@ h1 { font-size: 6vmin; }
   z-index: 1;
 }
 
+#offline-ok {
+  position: absolute;
+  right: calc(env(safe-area-inset-right) + 14px);
+  bottom: calc(env(safe-area-inset-bottom) + 10px);
+  font-size: 14px;
+  opacity: .6;
+}
+
 /* 絵柄えらび */
 #themes { display: grid; grid-template-columns: repeat(5, auto); gap: 2.6vmin; }
 .theme {

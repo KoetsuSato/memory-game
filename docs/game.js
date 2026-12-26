@@ -298,3 +298,15 @@ $('again').addEventListener('click', startGame);
 window.addEventListener('resize', layout);
 // iPadでの2本指拡大を防ぐ
 document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+// ---- オフライン対応 ----
+// 手元で直した内容がすぐ見えるよう、公開版（https）でだけ使う
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => {
+    // 開くたびに新しい版を確かめる。見つかれば裏で保存し、次に開いたときに切り替わる
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+      .then((reg) => reg.update())
+      .catch(() => {});
+    navigator.serviceWorker.ready.then(() => { $('offline-ok').hidden = false; });
+  });
+}
