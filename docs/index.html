@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="しんけいすいじゃく">
+<meta name="theme-color" content="#bfe6f5">
+<title>しんけいすいじゃく</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="start" class="screen menu">
+  <h1>どれで あそぶ？</h1>
+  <div id="themes"></div>
+</main>
+
+<main id="levels" class="screen menu" hidden>
+  <button class="home" aria-label="はじめに もどる">🏠</button>
+  <h1 id="level-title"></h1>
+  <div class="levels">
+    <button class="level" data-pairs="3" aria-label="6まい"></button>
+    <button class="level" data-pairs="4" aria-label="8まい"></button>
+    <button class="level" data-pairs="6" aria-label="12まい"></button>
+    <button class="level" data-pairs="9" aria-label="18まい"></button>
+  </div>
+</main>
+
+<main id="game" class="screen" hidden>
+  <button class="home" aria-label="はじめに もどる">🏠</button>
+  <div id="board"></div>
+</main>
+
+<main id="book" class="screen" hidden>
+  <button class="home" aria-label="はじめに もどる">🏠</button>
+  <button class="to-paste corner" aria-label="シールあそび">🎨</button>
+  <h1>シールちょう <span id="book-count"></span></h1>
+  <div id="stickers"></div>
+</main>
+
+<main id="paste" class="screen" hidden>
+  <div id="paste-side">
+    <button class="home" aria-label="はじめに もどる">🏠</button>
+    <div id="thumbs"></div>
+  </div>
+  <div id="scene-area"><div id="scene"></div></div>
+  <div id="tray-bar">
+    <button id="tray-prev" class="arrow" aria-label="まえの シール">◀</button>
+    <div id="tray"></div>
+    <p id="tray-empty" hidden>ゲームで シールを あつめよう！</p>
+    <button id="tray-next" class="arrow" aria-label="つぎの シール">▶</button>
+  </div>
+</main>
+
+<div id="clear" hidden>
+  <div id="confetti" aria-hidden="true"></div>
+  <p class="cheer">🎉 やったね！ 🎉</p>
+  <button id="present" aria-label="プレゼントを あける"></button>
+  <div id="clear-buttons">
+    <button id="again" aria-label="もういちど">▶</button>
+    <button id="to-book" aria-label="シールちょうを みる">📒</button>
+    <button class="to-paste" aria-label="シールあそび">🎨</button>
+    <button id="clear-home" aria-label="はじめに もどる">🏠</button>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="game.js"></script>
+<script src="scenes.js"></script>
+<script src="paste.js"></script>
+</body>
+</html>

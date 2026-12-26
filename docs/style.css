@@ -1,0 +1,276 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+[hidden] { display: none !important; }
+
+html, body {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+body {
+  background: #bfe6f5;
+  color: #3b3a4a;
+  /* 「き」「さ」などが手書きに近い形の書体を優先する */
+  font-family: "YuKyokasho", "UD Digi Kyokasho N-R", "UD デジタル 教科書体 N-R",
+    "Hiragino Maru Gothic ProN", sans-serif;
+}
+button {
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.screen { position: absolute; inset: 0; }
+.menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5vmin;
+}
+h1 { font-size: 6vmin; }
+.home {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 10px);
+  left: calc(env(safe-area-inset-left) + 10px);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #ffffffb0;
+  font-size: 28px;
+  z-index: 1;
+}
+
+/* 絵柄えらび */
+#themes { display: grid; grid-template-columns: repeat(5, auto); gap: 2.6vmin; }
+.theme {
+  width: 23vmin;
+  height: 25vmin;
+  border-radius: 4vmin;
+  border: 1.2vmin solid #fff;
+  background: var(--c);
+  box-shadow: 0 1vmin 0 #0000001f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5vmin;
+}
+.theme:active, .level:active { transform: translateY(.6vmin); box-shadow: none; }
+.theme .icon { font-size: 8vmin; line-height: 1.2; white-space: nowrap; color: #fff; }
+.theme .name { font-size: 2.4vmin; background: #fff; border-radius: 9vmin; padding: .4vmin 1.2vmin; white-space: nowrap; }
+@media (orientation: portrait) {
+  #themes { grid-template-columns: repeat(2, auto); }
+  .theme { width: 34vmin; height: 20vmin; }
+}
+
+/* 枚数えらび */
+.levels { display: flex; gap: 3vmin; }
+.level {
+  width: 21vmin;
+  height: 34vmin;
+  border-radius: 4vmin;
+  background: #fff;
+  box-shadow: 0 1.2vmin 0 #8fc4d9;
+  display: grid;
+  gap: 1vmin;
+  place-content: center;
+}
+.level i { width: 4.2vmin; height: 4.2vmin; border-radius: .9vmin; background: var(--c, #ff9f5a); }
+
+/* ゲーム画面 */
+#board {
+  position: absolute;
+  inset: calc(env(safe-area-inset-top) + 76px) 20px calc(env(safe-area-inset-bottom) + 20px);
+  display: grid;
+  gap: 18px;
+  place-content: center;
+}
+.card {
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  background: none;
+  perspective: 1200px;
+}
+.inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform .45s;
+}
+.card.open .inner { transform: rotateY(180deg); }
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--w) * .12);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 6px 0 #0000001f;
+}
+.back { background: var(--c); border: calc(var(--w) * .05) solid #fff; font-size: calc(var(--w) * .4); }
+.front { background: #fff; transform: rotateY(180deg); }
+.kana { font-size: calc(var(--w) * .72); line-height: 1.1; }
+.kana.small { font-size: calc(var(--w) * .4); }
+.kana.kata { font-size: calc(var(--w) * .66); }
+.kana small { font-size: .5em; margin-left: .15em; color: #8a8798; }
+.yomi { font-size: calc(var(--w) * .24); line-height: 1.1; color: #8a8798; }
+.word-yomi { font-size: calc(var(--w) * .1); line-height: 1.2; color: #8a8798; white-space: nowrap; }
+.pic { font-size: calc(var(--w) * .34); line-height: 1.2; }
+.pic.low { font-size: calc(var(--w) * .28); }
+.pic.big { font-size: calc(var(--w) * .58); }
+.word { font-size: calc(var(--w) * .15); line-height: 1.3; white-space: nowrap; }
+.things { display: grid; grid-template-columns: repeat(var(--cols), auto); gap: calc(var(--w) * .02); }
+.things i { font-style: normal; font-size: calc(var(--w) * var(--s)); line-height: 1.15; }
+.kana.small + .things i { font-size: calc(var(--w) * var(--s) * .7); }
+
+.card.matched .front { background: #fff6c9; box-shadow: 0 0 0 6px #ffd23f; }
+.card.matched { animation: hop .6s; }
+@keyframes hop { 40% { transform: translateY(-18px) scale(1.04); } }
+
+/* クリア画面 */
+#clear {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4vmin;
+  background: #fffbe6f2;
+}
+.cheer { font-size: 9vmin; animation: hop 1s 3; }
+#present {
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 42vmin;
+  font-size: 5vmin;
+}
+#present .item { font-size: 28vmin; line-height: 1.2; animation: wiggle 1s infinite; }
+#present.opened .item { animation: pop .6s both; }
+@keyframes wiggle { 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+@keyframes pop { from { transform: scale(.1) rotate(-90deg); } 70% { transform: scale(1.2); } }
+#clear-buttons { display: flex; align-items: center; gap: 4.5vmin; height: 20vmin; }
+#clear-buttons button { border-radius: 50%; width: 15vmin; height: 15vmin; font-size: 8vmin; background: #fff; }
+#clear-buttons #again { width: 20vmin; height: 20vmin; font-size: 10vmin; background: #5bbf7a; color: #fff; }
+#confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#confetti span { position: absolute; top: -12vmin; font-size: 6vmin; animation: fall 3.5s linear both; }
+@keyframes fall { to { transform: translateY(125vh) rotate(360deg); } }
+
+/* シールちょう */
+#book { background: #fff3dc; }
+#book h1 { text-align: center; line-height: 76px; font-size: 36px; padding-top: env(safe-area-inset-top); }
+#stickers {
+  position: absolute;
+  inset: calc(env(safe-area-inset-top) + 84px) 24px calc(env(safe-area-inset-bottom) + 24px);
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 12px;
+}
+.sticker {
+  position: relative;
+  border-radius: 20px;
+  background: #fff;
+  font-size: 9vmin;
+  line-height: 1;
+}
+.sticker.empty { background: #0000000d; color: #00000026; font-size: 5vmin; }
+.sticker.new { box-shadow: 0 0 0 5px #ffd23f; }
+.sticker b { position: absolute; right: 8px; bottom: 6px; font-size: 18px; color: #e8705f; }
+.sticker.hop { animation: hop .5s; }
+@media (orientation: portrait) { #stickers { grid-template-columns: repeat(5, 1fr); } }
+
+.corner {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 10px);
+  right: calc(env(safe-area-inset-right) + 10px);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #6c8fd6;
+  font-size: 28px;
+  z-index: 1;
+}
+
+/* シールあそび */
+#paste {
+  display: grid;
+  grid-template: "side area" minmax(0, 1fr) "tray tray" auto / auto minmax(0, 1fr);
+  gap: 12px;
+  padding: calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px);
+}
+#paste-side { grid-area: side; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#paste .home { position: static; flex: none; }
+#thumbs { display: flex; flex-direction: column; gap: 10px; }
+.thumb { width: 90px; height: 60px; border-radius: 12px; overflow: hidden; border: 4px solid #fff; background: none; }
+.thumb.now { border-color: #ff9f5a; box-shadow: 0 0 0 3px #ff9f5a; }
+.thumb svg, #scene svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+#scene-area { grid-area: area; display: grid; place-items: center; min-width: 0; min-height: 0; }
+#scene {
+  position: relative;
+  width: var(--sw);
+  height: calc(var(--sw) / 1.5);
+  border-radius: 24px;
+  overflow: hidden;
+  isolation: isolate;
+}
+#scene svg { border-radius: 24px; }
+/* 動かしている間だけ、枠の外まで見えるようにする */
+.dragging #scene { overflow: visible; z-index: 2; }
+.placed {
+  position: absolute;
+  font-size: calc(var(--sw) * var(--s));
+  line-height: 1.1;
+  translate: -50% -50%;
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 2px 2px #0004);
+}
+.placed.held { scale: 1.15; cursor: grabbing; }
+.placed.peeling { opacity: .5; rotate: 18deg; }
+.placed.pop { animation: stick .3s; }
+@keyframes stick { 0% { transform: scale(1.35); } 60% { transform: scale(.88); } }
+#tray-bar {
+  grid-area: tray;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 104px;
+  padding: 6px;
+  border-radius: 24px;
+  background: #fff;
+}
+.dragging #tray-bar { background: #ffe3e3; }
+#tray { flex: 1; min-width: 0; display: grid; }
+.tray-item { height: 92px; background: none; font-size: 60px; line-height: 1; touch-action: none; }
+.arrow { width: 56px; height: 80px; border-radius: 16px; background: #ffd23f; font-size: 26px; flex: none; }
+#tray-empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 28px; }
+@media (orientation: portrait) {
+  #paste { grid-template: "side" auto "area" minmax(0, 1fr) "tray" auto / minmax(0, 1fr); }
+  #paste-side, #thumbs { flex-direction: row; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .placed.pop { animation: none; }
+  .card.matched, .cheer, #present .item, #present.opened .item { animation: none; }
+  #confetti { display: none; }
+}
