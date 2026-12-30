@@ -1,7 +1,7 @@
 'use strict';
 // ゲーム一式を端末に保存し、電波がなくても遊べるようにする
 // VERSION と FILES は「node update-version.js」が書き換えるので、手で直さない
-const VERSION = 'fdbc295724db';
+const VERSION = '8a86bdc3ee45';
 const FILES = ["data.js","game.js","icon-180.png","icon-512.png","index.html","manifest.webmanifest","paste.js","scenes.js","style.css"];
 
 const PREFIX = 'memory-game-';

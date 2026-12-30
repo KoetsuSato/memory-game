@@ -65,6 +65,15 @@ const NUMBERS = [
   ['じゅう', 'さくらんぼ', '🍒', 'とお'],
 ];
 
+// 1時〜12時の順。[読み, そろったときの声]
+const CLOCKS = [
+  ['いちじ', 'おひるねの じかん'], ['にじ', 'おそとで あそぼう'], ['さんじ', 'おやつの じかん'],
+  ['よじ', 'おかたづけの じかん'], ['ごじ', 'もうすぐ ゆうがただね'], ['ろくじ', 'ばんごはんの じかん'],
+  ['しちじ', 'おはよう、あさだよ'], ['はちじ', 'はみがきの じかん'], ['くじ', 'おやすみなさい'],
+  ['じゅうじ', 'おさんぽに いこう'], ['じゅういちじ', 'おえかき しよう'], ['じゅうにじ', 'おひるごはんの じかん'],
+];
+
+// 40枚で1ページ。集めた記録は絵文字で保存しているので、ここから消したり変えたりしない（足すのはよい）
 const STICKERS = [
   ['🚄', 'しんかんせん'], ['🚒', 'しょうぼうしゃ'], ['🚓', 'パトカー'], ['🚑', 'きゅうきゅうしゃ'], ['🚌', 'バス'],
   ['🚜', 'トラクター'], ['🚁', 'ヘリコプター'], ['🚀', 'ロケット'], ['🦖', 'ティラノサウルス'], ['🦕', 'くびながりゅう'],
@@ -74,6 +83,24 @@ const STICKERS = [
   ['🍕', 'ピザ'], ['🍇', 'ぶどう'], ['🍫', 'チョコレート'], ['🎈', 'ふうせん'], ['🎁', 'プレゼント'],
   ['👑', 'おうかん'], ['💎', 'ほうせき'], ['🎠', 'メリーゴーラウンド'], ['🎡', 'かんらんしゃ'], ['🏰', 'おしろ'],
   ['⚽', 'サッカーボール'], ['🎸', 'ギター'], ['🌻', 'ひまわり'], ['👻', 'おばけ'], ['🎅', 'サンタさん'],
+  // 2ページめ
+  ['🚂', 'きかんしゃ'], ['🚃', 'でんしゃ'], ['🚝', 'モノレール'], ['🚕', 'タクシー'], ['🚙', 'あおい くるま'],
+  ['🚚', 'トラック'], ['🏎️', 'レーシングカー'], ['🏍️', 'バイク'], ['🚲', 'じてんしゃ'], ['🛴', 'キックボード'],
+  ['✈️', 'ひこうき'], ['⛵', 'ヨット'], ['🚢', 'おおきな ふね'], ['🛸', 'ユーフォー'], ['🛰️', 'じんこうえいせい'],
+  ['🐶', 'いぬ'], ['🐱', 'ねこ'], ['🐰', 'うさぎ'], ['🦊', 'きつね'], ['🐻', 'くま'],
+  ['🦁', 'ライオン'], ['🐯', 'とら'], ['🐘', 'ぞう'], ['🐹', 'ハムスター'], ['🐸', 'かえる'],
+  ['🦉', 'ふくろう'], ['🦚', 'くじゃく'], ['🦜', 'オウム'], ['🦩', 'フラミンゴ'], ['🦋', 'ちょうちょ'],
+  ['🐞', 'てんとうむし'], ['🐝', 'みつばち'], ['🦈', 'サメ'], ['🐠', 'ねったいぎょ'], ['🐡', 'ふぐ'],
+  ['🦀', 'かに'], ['🦑', 'イカ'], ['🦭', 'アザラシ'], ['🦘', 'カンガルー'], ['🐿️', 'リス'],
+  // 3ページめ
+  ['🍎', 'りんご'], ['🍓', 'いちご'], ['🍉', 'すいか'], ['🍌', 'バナナ'], ['🍒', 'さくらんぼ'],
+  ['🌽', 'とうもろこし'], ['🍩', 'ドーナツ'], ['🍪', 'クッキー'], ['🍮', 'プリン'], ['🧁', 'カップケーキ'],
+  ['🍙', 'おにぎり'], ['🍣', 'おすし'], ['🍜', 'ラーメン'], ['🍞', 'パン'], ['🥐', 'クロワッサン'],
+  ['🍿', 'ポップコーン'], ['🎂', 'バースデーケーキ'], ['🌈', 'にじ'], ['⭐', 'おほしさま'], ['🌙', 'おつきさま'],
+  ['☀️', 'たいよう'], ['⛄', 'ゆきだるま'], ['🌸', 'さくら'], ['🌷', 'チューリップ'], ['🍄', 'きのこ'],
+  ['🎀', 'リボン'], ['🧸', 'くまの ぬいぐるみ'], ['🤖', 'ロボット'], ['👸', 'おひめさま'], ['🧚', 'ようせい'],
+  ['🧜‍♀️', 'にんぎょ'], ['🥁', 'たいこ'], ['🎺', 'ラッパ'], ['🎹', 'ピアノ'], ['⚾', 'やきゅうの ボール'],
+  ['🏆', 'トロフィー'], ['🎄', 'クリスマスツリー'], ['🎏', 'こいのぼり'], ['🪁', 'たこあげの たこ'], ['🎆', 'はなび'],
 ];
 
 // 「は」「へ」が助詞として「わ」「え」と読まれないよう、カタカナにして読ませる
@@ -118,12 +145,31 @@ const numberPairs = (max) => NUMBERS.slice(0, max).map(([read, word, pic, counte
   const cols = n === 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4;
   const things = `<span class="things" style="--cols:${cols};--s:${[0.5, 0.32, 0.22, 0.16][cols - 1]}">${`<i>${pic}</i>`.repeat(n)}</span>`;
   return {
-    id: String(n), word, pic,
+    id: String(n), num: n, word, pic,
     // 数える楽しみを残すため、ものの側では答えを言わない
     faces: [{ html: `<span class="kana">${n}</span>`, say: read }, { html: things, say: 'いくつかな？' }],
     done: `<span class="kana small">${n}</span>${things}`,
     praise: `${read}。${toKatakana(word)}が、${counter}`,
   };
+});
+
+// 短い針は赤、長い針は青で描く
+const clockFace = (hour) => {
+  const numbers = Array.from({ length: 12 }, (_, i) => {
+    const a = ((i + 1) * Math.PI) / 6;
+    return `<text x="${(100 + 70 * Math.sin(a)).toFixed(1)}" y="${(100 - 70 * Math.cos(a)).toFixed(1)}">${i + 1}</text>`;
+  }).join('');
+  return `<svg class="clock" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="93" fill="#fff" stroke="#4fa8e0" stroke-width="10"/>${numbers}
+    <path d="M100 100V45" stroke="#3b7fd0" stroke-width="7" stroke-linecap="round"/>
+    <path d="M100 100V69" stroke="#e8505b" stroke-width="13" stroke-linecap="round" transform="rotate(${hour * 30} 100 100)"/>
+    <circle cx="100" cy="100" r="9" fill="#3b3a4a"/></svg>`;
+};
+const clockPairs = () => CLOCKS.map(([read, praise], i) => {
+  const hour = i + 1;
+  const word = `${hour}じ`;
+  const html = `${clockFace(hour)}<span class="word hour">${word}</span>`;
+  return { id: word, num: hour, word, pic: word, faces: [{ html, say: read }, { html, say: read }], done: html, praise: `${read}。${praise}` };
 });
 
 const THEMES = [
@@ -133,7 +179,8 @@ const THEMES = [
   { id: 'weather', name: 'てんき', icon: '🌈', color: '#4fa8e0', pool: () => picturePairs(WEATHER) },
   // 少ない枚数では1〜5まで、多い枚数では10まで
   { id: 'number', name: 'かず', icon: '3🍓', color: '#8f7ae0', pool: (pairs) => numberPairs(Math.max(5, pairs + 1)) },
-  { id: 'kana', name: 'おなじ ひらがな', icon: 'ああ', color: '#e0a93a', pool: () => kanaPairs(false) },
+  { id: 'kana', name: 'ひらがな', icon: 'ああ', color: '#e0a93a', pool: () => kanaPairs(false) },
   { id: 'katakana', name: 'カタカナ', icon: 'アア', color: '#3aa9a0', pool: katakanaPairs },
-  { id: 'mix', name: 'まぜこぜ', icon: '🎲', color: '#e8705f', mix: ['kana-pic', 'animal', 'feeling', 'weather', 'number'] },
+  { id: 'clock', name: 'とけい', icon: '🕒', color: '#5f9ea8', pool: clockPairs },
+  { id: 'mix', name: 'まぜこぜ', icon: '🎲', color: '#e8705f', mix: ['kana-pic', 'animal', 'feeling', 'weather', 'number', 'clock'] },
 ];

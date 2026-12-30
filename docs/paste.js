@@ -3,7 +3,7 @@
 
 const PASTE_KEY = 'memory-game-scenes';
 const SIZES = [0.09, 0.14, 0.21]; // 背景の横幅に対するシールの大きさ
-const MAX_STICKERS = 40;          // 1つの背景に貼れる数
+const MAX_STICKERS = 100;         // 1つの背景に貼れる数
 const TAP_PX = 10;                // これ以上動いたらドラッグとみなす
 
 const sceneEl = $('scene');
@@ -152,6 +152,26 @@ function startDrag(e, getTarget, onTap) {
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => source.addEventListener(t, end));
 }
 
+// ---- ぜんぶ はがす ----
+function askPeelAll() {
+  if (dragging.size) return; // ほかの指で動かしている間は開かない
+  if (!items().length) {
+    speak('まだ なにも はっていないよ');
+    return;
+  }
+  $('peel-ask').hidden = false;
+  speak('ぜんぶ はがす？');
+}
+function peelAll() {
+  $('peel-ask').hidden = true;
+  paste.items[paste.now] = []; // 今の背景だけ。ほかの背景とシール帳はそのまま
+  savePaste();
+  const els = [...sceneEl.querySelectorAll('.placed')];
+  els.forEach((el) => el.classList.add('falling'));
+  setTimeout(() => els.forEach((el) => el.remove()), 600);
+  tones([784, 659, 523, 392], 0.09);
+}
+
 function drawScene() {
   const scene = SCENES.find((s) => s.id === paste.now);
   sceneEl.innerHTML = scene.svg;
@@ -169,10 +189,10 @@ function drawTray() {
   const rows = window.innerHeight > window.innerWidth ? 3 : 1;
   const per = cols * rows;
   const pages = Math.max(1, Math.ceil(mine.length / per));
-  trayPage = Math.min(trayPage, pages - 1);
+  trayPage = (trayPage + pages) % pages; // 端まで行ったら反対側へ戻る
   tray.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-  $('tray-prev').style.visibility = trayPage > 0 ? 'visible' : 'hidden';
-  $('tray-next').style.visibility = trayPage < pages - 1 ? 'visible' : 'hidden';
+  $('tray-prev').style.visibility = pages > 1 ? 'visible' : 'hidden';
+  $('tray-next').style.visibility = pages > 1 ? 'visible' : 'hidden';
   tray.replaceChildren(...mine.slice(trayPage * per, (trayPage + 1) * per).map(([pic, name]) => {
     const b = document.createElement('button');
     b.className = 'tray-item';
@@ -210,6 +230,7 @@ function layoutPaste() {
 function openPaste() {
   reset();
   show('paste');
+  $('peel-ask').hidden = true;
   trayPage = 0;
   drawScene();
   layoutPaste();
@@ -232,6 +253,9 @@ $('thumbs').append(...SCENES.map((s) => {
   });
   return b;
 }));
+$('peel-all').addEventListener('click', askPeelAll);
+$('peel-yes').addEventListener('click', peelAll);
+$('peel-no').addEventListener('click', () => { $('peel-ask').hidden = true; });
 $('tray-prev').addEventListener('click', () => { trayPage--; drawTray(); });
 $('tray-next').addEventListener('click', () => { trayPage++; drawTray(); });
 document.querySelectorAll('.to-paste').forEach((b) => b.addEventListener('click', openPaste));

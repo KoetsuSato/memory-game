@@ -31,6 +31,7 @@ function shuffle(list) {
 // 同じ回に並ぶと、どちらとペアなのか迷う組み合わせ
 function clash(p, q) {
   if (p.word === q.word || p.pic === q.pic) return true;
+  if (p.num && p.num === q.num) return true; // 「3」と「3じ」
   if (p.kana && q.kana) return LOOKALIKE.some((g) => g.includes(p.kana) && g.includes(q.kana));
   // まぜこぜで「う」と「うし」のように、別の組の絵も正解に見えるのを避ける
   return Boolean((p.kana && q.word.startsWith(p.kana)) || (q.kana && p.word.startsWith(q.kana)));
@@ -112,10 +113,28 @@ function giveSticker() {
   return sticker;
 }
 
+const PER_PAGE = 40;
+const BOOK_PAGES = Math.ceil(STICKERS.length / PER_PAGE);
+let bookPage = 0;
+
 function openBook() {
   reset();
+  // もらったばかりのシールがあるページを開く
+  const i = STICKERS.findIndex(([pic]) => pic === newest);
+  if (i >= 0) bookPage = Math.floor(i / PER_PAGE);
+  drawBook();
+  show('book');
+}
+
+function turnPage(step) {
+  bookPage = (bookPage + step + BOOK_PAGES) % BOOK_PAGES;
+  drawBook();
+}
+
+function drawBook() {
   $('book-count').textContent = `${STICKERS.filter(([pic]) => owned[pic]).length} / ${STICKERS.length}`;
-  $('stickers').replaceChildren(...STICKERS.map(([pic, name]) => {
+  $('book-dots').innerHTML = Array.from({ length: BOOK_PAGES }, (_, i) => `<i${i === bookPage ? ' class="now"' : ''}></i>`).join('');
+  $('stickers').replaceChildren(...STICKERS.slice(bookPage * PER_PAGE, (bookPage + 1) * PER_PAGE).map(([pic, name]) => {
     const n = owned[pic] || 0;
     const b = document.createElement('button');
     b.className = `sticker${n ? '' : ' empty'}${n && pic === newest ? ' new' : ''}`;
@@ -132,7 +151,6 @@ function openBook() {
     }
     return b;
   }));
-  show('book');
 }
 
 // ---- 画面 ----
@@ -293,6 +311,8 @@ document.querySelectorAll('.level').forEach((btn) => {
 });
 document.querySelectorAll('.home').forEach((b) => b.addEventListener('click', goHome));
 $('clear-home').addEventListener('click', goHome);
+$('book-prev').addEventListener('click', () => turnPage(-1));
+$('book-next').addEventListener('click', () => turnPage(1));
 $('to-book').addEventListener('click', openBook);
 $('again').addEventListener('click', startGame);
 window.addEventListener('resize', layout);

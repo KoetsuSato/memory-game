@@ -39,7 +39,9 @@
 <main id="book" class="screen" hidden>
   <button class="home" aria-label="はじめに もどる">🏠</button>
   <button class="to-paste corner" aria-label="シールあそび">🎨</button>
-  <h1>シールちょう <span id="book-count"></span></h1>
+  <h1>シールちょう <span id="book-count"></span><span id="book-dots" aria-hidden="true"></span></h1>
+  <button id="book-prev" class="arrow" aria-label="まえの ページ">◀</button>
+  <button id="book-next" class="arrow" aria-label="つぎの ページ">▶</button>
   <div id="stickers"></div>
 </main>
 
@@ -47,6 +49,7 @@
   <div id="paste-side">
     <button class="home" aria-label="はじめに もどる">🏠</button>
     <div id="thumbs"></div>
+    <button id="peel-all" aria-label="ぜんぶ はがす">🧹</button>
   </div>
   <div id="scene-area"><div id="scene"></div></div>
   <div id="tray-bar">
@@ -54,6 +57,15 @@
     <div id="tray"></div>
     <p id="tray-empty" hidden>ゲームで シールを あつめよう！</p>
     <button id="tray-next" class="arrow" aria-label="つぎの シール">▶</button>
+  </div>
+  <div id="peel-ask" hidden>
+    <div class="ask-box" role="dialog" aria-label="ぜんぶ はがす？">
+      <p>🧹 ぜんぶ はがす？</p>
+      <div>
+        <button id="peel-yes"><span>⭕</span>はがす</button>
+        <button id="peel-no"><span>❌</span>やめる</button>
+      </div>
+    </div>
   </div>
 </main>
 
